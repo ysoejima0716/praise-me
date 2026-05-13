@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>誉めて！</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: -apple-system, "Hiragino Sans", sans-serif;
+        min-height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #ff9a9e 0%,
+          #fad0c4 50%,
+          #fbc2eb 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        overflow-x: hidden;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 24px;
+        padding: 40px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        text-align: center;
+      }
+      h1 {
+        font-size: 2.5rem;
+        background: linear-gradient(90deg, #ff6b9d, #c66fbc, #6e8efb);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 8px;
+      }
+      .sub {
+        color: #888;
+        margin-bottom: 24px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 16px;
+        border: 2px solid #fbc2eb;
+        border-radius: 16px;
+        font-size: 1rem;
+        resize: vertical;
+        font-family: inherit;
+      }
+      textarea:focus {
+        outline: none;
+        border-color: #ff6b9d;
+      }
+      button {
+        margin-top: 20px;
+        background: linear-gradient(90deg, #ff6b9d, #c66fbc);
+        color: white;
+        border: none;
+        padding: 16px 48px;
+        font-size: 1.25rem;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+        transition: transform 0.2s;
+      }
+      button:hover {
+        transform: translateY(-2px) scale(1.02);
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .praise {
+        margin-top: 32px;
+        padding: 24px;
+        background: linear-gradient(135deg, #fff5f8, #f5f0ff);
+        border-radius: 16px;
+        font-size: 1.15rem;
+        line-height: 1.8;
+        text-align: left;
+        min-height: 60px;
+        white-space: pre-wrap;
+      }
+      .praise:empty {
+        display: none;
+      }
+      .history {
+        margin-top: 32px;
+        text-align: left;
+      }
+      .history h2 {
+        font-size: 1.1rem;
+        color: #888;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .clear-btn {
+        background: none;
+        color: #c66fbc;
+        font-size: 0.8rem;
+        padding: 4px 12px;
+        margin: 0;
+        box-shadow: none;
+        font-weight: normal;
+      }
+      .clear-btn:hover {
+        transform: none;
+        text-decoration: underline;
+      }
+      .history-item {
+        background: rgba(255, 255, 255, 0.7);
+        border-left: 3px solid #ff6b9d;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+      }
+      .history-input {
+        color: #888;
+        font-size: 0.85rem;
+        margin-bottom: 6px;
+      }
+      .history-input::before {
+        content: "📝 ";
+      }
+      .history-praise {
+        color: #333;
+        line-height: 1.6;
+        white-space: pre-wrap;
+      }
+      .history-date {
+        color: #bbb;
+        font-size: 0.75rem;
+        margin-top: 6px;
+      }
+      .key-setup {
+        background: #fff9e6;
+        padding: 16px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+      }
+      .key-setup input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        margin-top: 8px;
+        font-family: monospace;
+      }
+      .confetti {
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        pointer-events: none;
+        animation: fall 3s linear forwards;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(100vh) rotate(720deg);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>🌟 誉めて！</h1>
+      <p class="sub">今日のあなたを全力で誉めちぎります</p>
+
+      <div id="keySetup" class="key-setup" style="display: none">
+        🔑 初回のみ：Anthropic APIキーを入力（ブラウザにのみ保存されます）
+        <input type="password" id="apiKey" placeholder="sk-ant-..." />
+        <button
+          onclick="saveKey()"
+          style="margin-top: 8px; padding: 8px 20px; font-size: 0.9rem"
+        >
+          保存
+        </button>
+      </div>
+
+      <textarea
+        id="input"
+        placeholder="例：今日プレゼン頑張った／朝7時に起きれた／とりあえず生きてる"
+      ></textarea>
+      <br />
+      <button id="praiseBtn" onclick="praise()">誉めて！</button>
+
+      <div id="output" class="praise"></div>
+
+      <div class="history" id="historyArea" style="display: none">
+        <h2>
+          <span>📚 これまでの誉め履歴</span>
+          <button class="clear-btn" onclick="clearHistory()">全削除</button>
+        </h2>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <script>
+      const KEY_STORE = "anthropic_api_key";
+      const HISTORY_STORE = "praise_history";
+      let apiKey = localStorage.getItem(KEY_STORE);
+      if (!apiKey) document.getElementById("keySetup").style.display = "block";
+
+      function loadHistory() {
+        return JSON.parse(localStorage.getItem(HISTORY_STORE) || "[]");
+      }
+      function saveToHistory(input, praiseText) {
+        const list = loadHistory();
+        list.unshift({
+          input,
+          praise: praiseText,
+          date: new Date().toISOString(),
+        });
+        localStorage.setItem(HISTORY_STORE, JSON.stringify(list.slice(0, 50)));
+        renderHistory();
+      }
+      function renderHistory() {
+        const list = loadHistory();
+        const area = document.getElementById("historyArea");
+        const container = document.getElementById("historyList");
+        if (list.length === 0) {
+          area.style.display = "none";
+          return;
+        }
+        area.style.display = "block";
+        container.innerHTML = list
+          .map((item) => {
+            const d = new Date(item.date);
+            const dateStr = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+            return `<div class="history-item">
+              <div class="history-input">${escapeHtml(item.input)}</div>
+              <div class="history-praise">${escapeHtml(item.praise)}</div>
+              <div class="history-date">${dateStr}</div>
+            </div>`;
+          })
+          .join("");
+      }
+      function clearHistory() {
+        if (!confirm("履歴をすべて削除しますか？")) return;
+        localStorage.removeItem(HISTORY_STORE);
+        renderHistory();
+      }
+      function escapeHtml(s) {
+        return s.replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+      renderHistory();
+
+      function saveKey() {
+        const k = document.getElementById("apiKey").value.trim();
+        if (!k.startsWith("sk-ant-")) {
+          alert("APIキーの形式が違うようです");
+          return;
+        }
+        localStorage.setItem(KEY_STORE, k);
+        apiKey = k;
+        document.getElementById("keySetup").style.display = "none";
+      }
+
+      async function praise() {
+        if (!apiKey) {
+          document.getElementById("keySetup").style.display = "block";
+          return;
+        }
+        const text =
+          document.getElementById("input").value.trim() ||
+          "今日もとりあえず生きている";
+        const btn = document.getElementById("praiseBtn");
+        const out = document.getElementById("output");
+        btn.disabled = true;
+        btn.textContent = "考え中...";
+        out.textContent = "";
+
+        try {
+          const res = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: {
+              "x-api-key": apiKey,
+              "anthropic-version": "2023-06-01",
+              "anthropic-dangerous-direct-browser-access": "true",
+              "content-type": "application/json",
+            },
+            body: JSON.stringify({
+              model: "claude-haiku-4-5-20251001",
+              max_tokens: 1500,
+              stream: true,
+              system:
+                "あなたは日本一の応援団長兼カウンセラーです。ユーザーの行動を、これでもかというくらい全力で、大げさに、長く誉めちぎってください。\n\n【ルール】\n- 必ず8〜15文の長文で書く\n- 絵文字を惜しまず散りばめる（各文に1〜2個）\n- 感嘆符を多用し、熱量MAXで\n- 具体的にどこが素晴らしいかを3つ以上の角度から言及する（行動そのもの・背景の努力・人としての魅力）\n- 別の応援フレーズ、比喩、例え話を必ず入れる（例：「これはもう〇〇に匹敵する」「△△レベルの偉業」など）\n- 最後は強めの一言で締める\n- 段落を分けて読みやすく",
+              messages: [{ role: "user", content: `今日の私：${text}` }],
+            }),
+          });
+
+          if (!res.ok) {
+            const err = await res.text();
+            out.textContent = "⚠️ エラー: " + err;
+            return;
+          }
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop();
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                try {
+                  const data = JSON.parse(line.slice(6));
+                  if (data.type === "content_block_delta" && data.delta?.text) {
+                    out.textContent += data.delta.text;
+                  }
+                } catch {}
+              }
+            }
+          }
+          confetti();
+          saveToHistory(text, out.textContent);
+        } catch (e) {
+          out.textContent = "⚠️ " + e.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "もっと誉めて！";
+        }
+      }
+
+      function confetti() {
+        const colors = ["#ff6b9d", "#c66fbc", "#6e8efb", "#fbc2eb", "#ffd93d"];
+        for (let i = 0; i < 50; i++) {
+          const c = document.createElement("div");
+          c.className = "confetti";
+          c.style.left = Math.random() * 100 + "vw";
+          c.style.background =
+            colors[Math.floor(Math.random() * colors.length)];
+          c.style.animationDelay = Math.random() * 0.5 + "s";
+          c.style.borderRadius = Math.random() > 0.5 ? "50%" : "0";
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 3500);
+        }
+      }
+    </script>
+  </body>
+</html>
